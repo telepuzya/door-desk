@@ -1,0 +1,202 @@
+[
+ {
+  "scenario": "штатна робота",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "mock",
+  "search": "lexical",
+  "retried": false,
+  "calls": 2,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "одна відмова, потім успіх (unavailable)",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "mock",
+  "search": "lexical",
+  "retried": false,
+  "calls": 4,
+  "seconds": 0.25,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "429 з Retry-After, потім успіх",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "mock",
+  "search": "lexical",
+  "retried": false,
+  "calls": 4,
+  "seconds": 0.6,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "429 з довгим Retry-After, дедлайн малий",
+  "outcome": "помилка",
+  "kind": "provider_busy",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": 30.0,
+  "calls": 1,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "таймаут усіх спроб",
+  "outcome": "помилка",
+  "kind": "provider_timeout",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": null,
+  "calls": 3,
+  "seconds": 0.45,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "провайдер недоступний повністю",
+  "outcome": "помилка",
+  "kind": "provider_unavailable",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": null,
+  "calls": 3,
+  "seconds": 0.54,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "помилка ключа (auth)",
+  "outcome": "помилка",
+  "kind": "provider_auth",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": null,
+  "calls": 1,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "запит відхилено (bad_request)",
+  "outcome": "помилка",
+  "kind": "provider_rejected",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": null,
+  "calls": 1,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "невалідний JSON, потім успіх",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "mock",
+  "search": "lexical",
+  "retried": true,
+  "calls": 4,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "невалідний JSON двічі",
+  "outcome": "помилка",
+  "kind": "invalid_output",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": null,
+  "calls": 2,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "збій лише на кроці відповіді",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "degraded",
+  "search": "lexical",
+  "retried": false,
+  "calls": 4,
+  "seconds": 0.42,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "відповідь моделі з вигаданою знижкою",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "degraded",
+  "search": "lexical",
+  "retried": false,
+  "calls": 3,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed"
+  }
+ },
+ {
+  "scenario": "денний бюджет вичерпано",
+  "outcome": "помилка",
+  "kind": "budget",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": 41705.0,
+  "calls": 0,
+  "seconds": 0.0,
+  "breakers": {}
+ },
+ {
+  "scenario": "AI вимкнено вимикачем",
+  "outcome": "помилка",
+  "kind": "ai_disabled",
+  "reply": "-",
+  "search": "-",
+  "retried": false,
+  "retry_after": null,
+  "calls": 0,
+  "seconds": 0.0,
+  "breakers": {}
+ },
+ {
+  "scenario": "ембедінги недоступні, пошук за словами",
+  "outcome": "результат",
+  "kind": "-",
+  "reply": "mock",
+  "search": "lexical",
+  "retried": false,
+  "calls": 2,
+  "seconds": 0.0,
+  "breakers": {
+   "main": "closed",
+   "embeddings": "closed"
+  }
+ }
+]
