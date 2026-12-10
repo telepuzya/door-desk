@@ -1,0 +1,1188 @@
+{
+ "components": {
+  "schemas": {
+   "Candidate": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "price_uah": {
+      "title": "Price Uah",
+      "type": "integer"
+     },
+     "score": {
+      "title": "Score",
+      "type": "number"
+     },
+     "sizes_in_stock": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Sizes In Stock",
+      "type": "array"
+     },
+     "sku": {
+      "title": "Sku",
+      "type": "string"
+     },
+     "stock_for_width": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stock For Width"
+     }
+    },
+    "required": [
+     "sku",
+     "name",
+     "category",
+     "price_uah",
+     "sizes_in_stock",
+     "stock_for_width",
+     "score"
+    ],
+    "title": "Candidate",
+    "type": "object"
+   },
+   "ErrorOut": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "request_id": {
+      "title": "Request Id",
+      "type": "string"
+     },
+     "retry_after": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retry After"
+     },
+     "retryable": {
+      "title": "Retryable",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "kind",
+     "message",
+     "retryable",
+     "request_id"
+    ],
+    "title": "ErrorOut",
+    "type": "object"
+   },
+   "Extraction": {
+    "additionalProperties": false,
+    "properties": {
+     "budget_uah": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Budget Uah"
+     },
+     "category": {
+      "enum": [
+       "interior_door",
+       "entrance_door",
+       "fittings",
+       "other",
+       "unknown"
+      ],
+      "title": "Category",
+      "type": "string"
+     },
+     "city": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
+     "color": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Color"
+     },
+     "enough_data": {
+      "title": "Enough Data",
+      "type": "boolean"
+     },
+     "height_mm": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height Mm"
+     },
+     "intent": {
+      "enum": [
+       "buy",
+       "price",
+       "availability",
+       "delivery",
+       "complaint",
+       "other"
+      ],
+      "title": "Intent",
+      "type": "string"
+     },
+     "material": {
+      "enum": [
+       "wood",
+       "mdf",
+       "glass",
+       "metal",
+       "unknown"
+      ],
+      "title": "Material",
+      "type": "string"
+     },
+     "missing": {
+      "items": {
+       "enum": [
+        "size",
+        "opening",
+        "budget",
+        "city",
+        "color",
+        "quantity"
+       ],
+       "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+     },
+     "opening": {
+      "enum": [
+       "left",
+       "right",
+       "unknown"
+      ],
+      "title": "Opening",
+      "type": "string"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "query_text": {
+      "maxLength": 200,
+      "title": "Query Text",
+      "type": "string"
+     },
+     "urgency": {
+      "enum": [
+       "now",
+       "week",
+       "month",
+       "unknown"
+      ],
+      "title": "Urgency",
+      "type": "string"
+     },
+     "wants_discount": {
+      "title": "Wants Discount",
+      "type": "boolean"
+     },
+     "width_mm": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width Mm"
+     }
+    },
+    "required": [
+     "intent",
+     "category",
+     "width_mm",
+     "height_mm",
+     "opening",
+     "color",
+     "material",
+     "budget_uah",
+     "quantity",
+     "city",
+     "urgency",
+     "wants_discount",
+     "query_text",
+     "missing",
+     "enough_data"
+    ],
+    "title": "Extraction",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "LeadEdit": {
+    "additionalProperties": false,
+    "properties": {
+     "edited_text": {
+      "maxLength": 900,
+      "minLength": 1,
+      "title": "Edited Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "edited_text"
+    ],
+    "title": "LeadEdit",
+    "type": "object"
+   },
+   "LeadIn": {
+    "additionalProperties": false,
+    "properties": {
+     "channel": {
+      "default": "telegram",
+      "enum": [
+       "telegram",
+       "instagram",
+       "viber",
+       "other"
+      ],
+      "title": "Channel",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 1500,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "LeadIn",
+    "type": "object"
+   },
+   "LeadOut": {
+    "properties": {
+     "channel": {
+      "title": "Channel",
+      "type": "string"
+     },
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ErrorOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LeadResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "awaiting_confirmation",
+       "confirmed",
+       "failed",
+       "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "updated_at": {
+      "title": "Updated At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "stage",
+     "channel",
+     "text",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "LeadOut",
+    "type": "object"
+   },
+   "LeadResult": {
+    "properties": {
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/Candidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+     },
+     "extraction": {
+      "$ref": "#/components/schemas/Extraction"
+     },
+     "facts": {
+      "additionalProperties": true,
+      "title": "Facts",
+      "type": "object"
+     },
+     "next_step": {
+      "enum": [
+       "offer",
+       "ask_missing",
+       "handoff",
+       "out_of_scope"
+      ],
+      "title": "Next Step",
+      "type": "string"
+     },
+     "pricing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Pricing"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "questions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Questions",
+      "type": "array"
+     },
+     "reply": {
+      "$ref": "#/components/schemas/ReplyOut"
+     },
+     "signals": {
+      "$ref": "#/components/schemas/Signals"
+     }
+    },
+    "required": [
+     "extraction",
+     "candidates",
+     "pricing",
+     "next_step",
+     "questions",
+     "facts",
+     "reply",
+     "signals"
+    ],
+    "title": "LeadResult",
+    "type": "object"
+   },
+   "Pricing": {
+    "properties": {
+     "discount_percent": {
+      "title": "Discount Percent",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "quantity": {
+      "title": "Quantity",
+      "type": "integer"
+     },
+     "sku": {
+      "title": "Sku",
+      "type": "string"
+     },
+     "stock_status": {
+      "enum": [
+       "in_stock",
+       "partial",
+       "out_of_stock",
+       "unknown_size"
+      ],
+      "title": "Stock Status",
+      "type": "string"
+     },
+     "total_uah": {
+      "title": "Total Uah",
+      "type": "integer"
+     },
+     "unit_price_uah": {
+      "title": "Unit Price Uah",
+      "type": "integer"
+     },
+     "width_mm": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width Mm"
+     }
+    },
+    "required": [
+     "sku",
+     "name",
+     "unit_price_uah",
+     "quantity",
+     "discount_percent",
+     "total_uah",
+     "width_mm",
+     "stock_status"
+    ],
+    "title": "Pricing",
+    "type": "object"
+   },
+   "ReplyOut": {
+    "properties": {
+     "edited": {
+      "default": false,
+      "title": "Edited",
+      "type": "boolean"
+     },
+     "edited_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Edited Text"
+     },
+     "final_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Text"
+     },
+     "model_text": {
+      "title": "Model Text",
+      "type": "string"
+     },
+     "variants": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Variants",
+      "type": "array"
+     }
+    },
+    "required": [
+     "model_text",
+     "variants"
+    ],
+    "title": "ReplyOut",
+    "type": "object"
+   },
+   "Signals": {
+    "properties": {
+     "checks": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Checks",
+      "type": "array"
+     },
+     "extract_provider_kind": {
+      "enum": [
+       "main",
+       "fallback",
+       "cache",
+       "degraded",
+       "mock",
+       "recorded"
+      ],
+      "title": "Extract Provider Kind",
+      "type": "string"
+     },
+     "extract_template": {
+      "title": "Extract Template",
+      "type": "string"
+     },
+     "reply_provider_kind": {
+      "enum": [
+       "main",
+       "fallback",
+       "cache",
+       "degraded",
+       "mock",
+       "recorded"
+      ],
+      "title": "Reply Provider Kind",
+      "type": "string"
+     },
+     "reply_template": {
+      "title": "Reply Template",
+      "type": "string"
+     },
+     "retried": {
+      "default": false,
+      "title": "Retried",
+      "type": "boolean"
+     },
+     "search_mode": {
+      "enum": [
+       "embeddings",
+       "lexical",
+       "none"
+      ],
+      "title": "Search Mode",
+      "type": "string"
+     }
+    },
+    "required": [
+     "search_mode",
+     "extract_provider_kind",
+     "reply_provider_kind",
+     "checks",
+     "extract_template",
+     "reply_template"
+    ],
+    "title": "Signals",
+    "type": "object"
+   },
+   "UiConfig": {
+    "properties": {
+     "auth_required": {
+      "title": "Auth Required",
+      "type": "boolean"
+     },
+     "channels": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Channels",
+      "type": "array"
+     },
+     "edit_max": {
+      "title": "Edit Max",
+      "type": "integer"
+     },
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "text_max": {
+      "title": "Text Max",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "text_max",
+     "edit_max",
+     "channels",
+     "auth_required",
+     "mode"
+    ],
+    "title": "UiConfig",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Door Desk",
+  "version": "dev"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/leads": {
+   "get": {
+    "operationId": "list_leads_api_leads_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/LeadOut"
+         },
+         "title": "Response List Leads Api Leads Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Leads"
+   },
+   "post": {
+    "operationId": "create_lead_api_leads_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "idempotency-key",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Idempotency-Key"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LeadIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Lead"
+   }
+  },
+  "/api/leads/{lead_id}": {
+   "get": {
+    "operationId": "get_lead_api_leads__lead_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lead_id",
+      "required": true,
+      "schema": {
+       "title": "Lead Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Lead"
+   },
+   "patch": {
+    "operationId": "edit_lead_api_leads__lead_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lead_id",
+      "required": true,
+      "schema": {
+       "title": "Lead Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LeadEdit"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit Lead"
+   }
+  },
+  "/api/leads/{lead_id}/cancel": {
+   "post": {
+    "operationId": "cancel_lead_api_leads__lead_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lead_id",
+      "required": true,
+      "schema": {
+       "title": "Lead Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Lead"
+   }
+  },
+  "/api/leads/{lead_id}/confirm": {
+   "post": {
+    "operationId": "confirm_lead_api_leads__lead_id__confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lead_id",
+      "required": true,
+      "schema": {
+       "title": "Lead Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm Lead"
+   }
+  },
+  "/api/leads/{lead_id}/regenerate": {
+   "post": {
+    "operationId": "regenerate_lead_api_leads__lead_id__regenerate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lead_id",
+      "required": true,
+      "schema": {
+       "title": "Lead Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-demo-token",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Demo-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LeadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Regenerate Lead"
+   }
+  },
+  "/api/ready": {
+   "get": {
+    "operationId": "ready_api_ready_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ready"
+   }
+  },
+  "/api/ui-config": {
+   "get": {
+    "operationId": "ui_config_api_ui_config_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UiConfig"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ui Config"
+   }
+  },
+  "/api/version": {
+   "get": {
+    "operationId": "version_api_version_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Version"
+   }
+  }
+ }
+}
