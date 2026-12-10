@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Door Desk: помічник менеджера</title>
+<style>
+:root { --bg:#f6f4ef; --card:#fff; --ink:#1d1d1f; --muted:#5f6368; --line:#d9d5cc; --accent:#1f5f4a; --warn:#8a5a00; --bad:#a3262a; --ok:#1f5f4a; }
+@media (prefers-color-scheme: dark) { :root { --bg:#17181a; --card:#212326; --ink:#f0eee9; --muted:#a8abb0; --line:#3a3d42; --accent:#6fcfa8; --warn:#e3b04b; --bad:#ff8a8d; --ok:#6fcfa8; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.4rem; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.grid { display:grid; gap:16px; grid-template-columns: 1fr; }
+@media (min-width: 860px) { .grid { grid-template-columns: 1fr 1fr; } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+label { display:block; font-weight:600; margin: 10px 0 4px; }
+textarea, input, select { width:100%; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+textarea { min-height: 130px; resize: vertical; }
+textarea:focus, input:focus, select:focus, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+button { font:inherit; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:8px 14px; cursor:pointer; }
+@media (prefers-color-scheme: dark) { button { color:#102019; } }
+button.secondary { background:transparent; color:var(--accent); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.hint, .counter { color:var(--muted); font-size:.88rem; }
+.field-error { color:var(--bad); font-size:.9rem; min-height:1.2em; }
+.status { border-left:4px solid var(--accent); padding:8px 12px; margin-top:12px; background:color-mix(in srgb, var(--accent) 8%, transparent); }
+.error { border-left:4px solid var(--bad); padding:8px 12px; margin-top:12px; background:color-mix(in srgb, var(--bad) 8%, transparent); }
+.badge { display:inline-block; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-size:.8rem; margin-right:6px; }
+.badge.warn { border-color:var(--warn); color:var(--warn); }
+.badge.ok { border-color:var(--ok); color:var(--ok); }
+table { width:100%; border-collapse: collapse; font-size:.93rem; }
+th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align: top; }
+th { color:var(--muted); font-weight:600; width: 42%; }
+ul.plain { list-style:none; padding:0; margin:0; }
+ul.plain li { padding:6px 0; border-bottom:1px solid var(--line); }
+.hist button { width:100%; text-align:left; background:transparent; color:inherit; border:1px solid var(--line); margin-bottom:6px; }
+.hidden { display:none; }
+.sr { position:absolute; left:-9999px; }
+.rid { font-size:.8rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Door Desk</h1>
+<p class="sub">Помічник менеджера інтернет-магазину дверей. Вставте повідомлення клієнта, а я підготую картку заявки й чернетку відповіді.</p>
+<div id="live" class="sr" aria-live="polite" role="status"></div>
+<div class="grid">
+<section class="card" aria-labelledby="h-in">
+<h2 id="h-in">Повідомлення клієнта</h2>
+<div id="auth-box" class="hidden">
+<label for="token">Код доступу</label>
+<input id="token" type="password" autocomplete="off" aria-describedby="token-hint">
+<div id="token-hint" class="hint">Код видає власник демо. Він зберігається лише в цій вкладці.</div>
+</div>
+<label for="channel">Канал</label>
+<select id="channel"></select>
+<label for="text">Текст переписки</label>
+<textarea id="text" aria-describedby="text-error text-hint" placeholder="Наприклад: Добрий день, потрібні білі міжкімнатні двері 800 мм, ліві, бюджет до 20 тис, Київ"></textarea>
+<div class="row"><span id="text-hint" class="hint">Без персональних даних клієнтів. Можна писати українською й російською.</span><span id="counter" class="counter"></span></div>
+<div id="text-error" class="field-error" role="alert"></div>
+<div class="row">
+<button id="send" type="button">Розібрати</button>
+<button id="cancel" type="button" class="secondary hidden">Скасувати</button>
+</div>
+<div id="empty" class="hint" style="margin-top:14px">
+<strong>Що вміє система.</strong> Визначає, що хоче клієнт, і шукає двері або фурнітуру в каталозі. Ціну, знижку й наявність рахує програма, а не модель. Чого не вміє: оформлювати замовлення й надсилати повідомлення. Відповідь клієнту завжди надсилає людина.
+</div>
+<div id="status" class="status hidden"></div>
+<div id="error" class="error hidden" role="alert"></div>
+</section>
+<section class="card" aria-labelledby="h-out">
+<h2 id="h-out">Результат</h2>
+<div id="out" class="hint">Тут зʼявиться картка заявки.</div>
+<div id="history" class="hist hidden"><h2 style="margin-top:18px">Останні заявки</h2><div id="hist-list"></div></div>
+</section>
+</div>
+</main>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STAGES = { queued: "У черзі", extract: "Розбираю повідомлення", search: "Шукаю в каталозі", rules: "Рахую ціну й наявність", reply: "Складаю чернетку відповіді", check: "Перевіряю результат", done: "Готово" };
+  const KIND_TEXT = { rate_limited: "Забагато запитів. Зачекайте, поки зʼявиться кнопка повтору.", budget: "На сьогодні ліміт вичерпано. Повтор нічого не змінить, спробуйте завтра.", provider_busy: "Сервіс моделі перевантажений. Спробуйте за хвилину.", provider_unavailable: "Сервіс моделі недоступний. Спробуйте пізніше.", provider_timeout: "Модель відповідає надто довго. Спробуйте ще раз.", provider_auth: "Застосунок не має доступу до моделі. Це помилка налаштування, не ваша.", provider_rejected: "Модель не прийняла запит. Спробуйте скоротити текст.", invalid_output: "Модель не дала коректної відповіді. Змініть текст і спробуйте ще раз.", ai_disabled: "AI функцію тимчасово вимкнено.", unauthorized: "Невірний або відсутній код доступу.", cancelled: "Обробку скасовано.", validation: "Перевірте введені дані.", conflict: "Цю дію зараз виконати не можна.", not_found: "Запис не знайдено.", internal: "Внутрішня помилка." };
+  const INTENTS = { buy: "хоче купити", price: "питає ціну", availability: "питає про наявність", delivery: "питає про доставку", complaint: "скарга", other: "інше" };
+  const CATS = { interior_door: "міжкімнатні двері", entrance_door: "вхідні двері", fittings: "фурнітура", other: "не про двері", unknown: "незрозуміло" };
+  const STEPS = { offer: "запропонувати товар", ask_missing: "уточнити деталі", handoff: "передати менеджеру", out_of_scope: "поза межами магазину" };
+  const KINDS = { main: "основна модель", fallback: "запасна модель", cache: "з кешу", degraded: "запасний шаблон без моделі", mock: "підставний провайдер", recorded: "записана відповідь" };
+  const STOCK = { in_stock: "є в наявності", partial: "частково", out_of_stock: "немає, під замовлення", unknown_size: "розмір не вказано" };
+  const state = { cfg: null, id: null, poll: null, token: sessionStorage.getItem("dd-token") || "", key: null, countdown: null, busy: false, lead: null };
+
+  function el(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
+  function announce(msg) { $("live").textContent = msg; }
+  function headers(extra) { const h = Object.assign({ "Content-Type": "application/json" }, extra || {}); if (state.token) h["X-Demo-Token"] = state.token; return h; }
+
+  async function api(path, opts) {
+    let res;
+    try { res = await fetch(path, opts); } catch (e) { throw { network: true }; }
+    let body = null;
+    try { body = await res.json(); } catch (e) { body = null; }
+    if (!res.ok) { throw { status: res.status, error: body && body.error ? body.error : { kind: "unknown", message: "Невідома помилка", request_id: res.headers.get("X-Request-ID") || "-" }, retryAfter: res.headers.get("Retry-After") }; }
+    return body;
+  }
+
+  function clearErrors() { $("error").classList.add("hidden"); $("error").replaceChildren(); $("text-error").textContent = ""; $("text").removeAttribute("aria-invalid"); if (state.countdown) { clearInterval(state.countdown); state.countdown = null; } }
+
+  function showError(err, retryFn) {
+    const box = $("error"); box.replaceChildren(); box.classList.remove("hidden");
+    if (err.network) {
+      box.append(el("strong", "Немає звʼязку із сервером."), el("div", "Перевірте інтернет і спробуйте ще раз. Введений текст збережено."));
+      if (retryFn) { const b = el("button", "Спробувати ще раз", "secondary"); b.type = "button"; b.onclick = retryFn; box.append(b); }
+      announce("Немає звʼязку із сервером"); return;
+    }
+    const e = err.error || err; const kind = e.kind || "unknown";
+    if (kind === "validation" && e.fields && e.fields.length) {
+      const f = e.fields[0]; $("text-error").textContent = f.message; $("text").setAttribute("aria-invalid", "true");
+    }
+    box.append(el("strong", KIND_TEXT[kind] || "Сталася помилка. Спробуйте ще раз."));
+    if (e.message && !KIND_TEXT[kind]) box.append(el("div", e.message));
+    const rid = el("div", "Код запиту: " + (e.request_id || "-"), "rid"); box.append(rid);
+    const copy = el("button", "Скопіювати код", "secondary"); copy.type = "button"; copy.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(e.request_id || ""); }; box.append(copy);
+    if (e.retryable && retryFn) {
+      const b = el("button", "Повторити", "secondary"); b.type = "button"; b.onclick = retryFn; box.append(b);
+      let wait = Math.ceil(Number(e.retry_after || err.retryAfter || 0));
+      if (wait > 0) { b.disabled = true; b.textContent = "Повторити через " + wait + " с"; state.countdown = setInterval(() => { wait -= 1; if (wait <= 0) { clearInterval(state.countdown); state.countdown = null; b.disabled = false; b.textContent = "Повторити"; } else b.textContent = "Повторити через " + wait + " с"; }, 1000); }
+    }
+    announce(KIND_TEXT[kind] || "Сталася помилка");
+  }
+
+  function setBusy(on) {
+    state.busy = on; $("send").disabled = on; $("cancel").classList.toggle("hidden", !on); $("text").readOnly = on;
+    $("status").classList.toggle("hidden", !on);
+    $("text").setAttribute("aria-busy", on ? "true" : "false");
+  }
+
+  function showStage(lead) {
+    const name = STAGES[lead.stage] || "Обробляю";
+    $("status").textContent = name + "…"; announce(name);
+  }
+
+  function row(table, k, v) { const tr = document.createElement("tr"); const th = el("th", k); th.scope = "row"; tr.append(th, el("td", v)); table.append(tr); }
+
+  function renderResult(lead) {
+    state.lead = lead; const out = $("out"); out.replaceChildren(); out.className = "";
+    if (lead.status === "failed" || lead.status === "cancelled") { out.className = "hint"; out.textContent = "Результату немає."; return; }
+    const r = lead.result; if (!r) return;
+    const e = r.extraction; const s = r.signals;
+    const badges = el("div"); badges.style.marginBottom = "8px";
+    const b1 = el("span", "Модель: " + (KINDS[s.extract_provider_kind] || s.extract_provider_kind), "badge"); badges.append(b1);
+    const b2 = el("span", "Відповідь: " + (KINDS[s.reply_provider_kind] || s.reply_provider_kind), "badge" + (s.reply_provider_kind === "degraded" ? " warn" : "")); badges.append(b2);
+    badges.append(el("span", "Пошук: " + (s.search_mode === "embeddings" ? "за змістом" : s.search_mode === "lexical" ? "за словами" : "не потрібен"), "badge"));
+    if (s.retried) badges.append(el("span", "був повтор після перевірки", "badge warn"));
+    if (lead.status === "confirmed") badges.append(el("span", "підтверджено", "badge ok"));
+    out.append(badges);
+
+    out.append(el("h2", "Картка заявки"));
+    const t = document.createElement("table");
+    row(t, "Намір", INTENTS[e.intent] || e.intent);
+    row(t, "Категорія", CATS[e.category] || e.category);
+    row(t, "Ширина, мм", e.width_mm === null ? "не вказано" : String(e.width_mm));
+    row(t, "Відкривання", { left: "ліве", right: "праве", unknown: "не вказано" }[e.opening]);
+    row(t, "Колір", e.color || "не вказано");
+    row(t, "Кількість", e.quantity === null ? "не вказано" : String(e.quantity));
+    row(t, "Бюджет, грн", e.budget_uah === null ? "не вказано" : String(e.budget_uah));
+    row(t, "Місто", e.city || "не вказано");
+    row(t, "Просить знижку", e.wants_discount ? "так" : "ні");
+    row(t, "Наступний крок", STEPS[r.next_step] || r.next_step);
+    out.append(t);
+
+    if (!e.enough_data) { const n = el("div", "Даних не вистачає для підбору. Чого бракує: " + (e.missing.length ? e.missing.join(", ") : "уточнення категорії") + ".", "status"); n.style.borderColor = "var(--warn)"; out.append(n); }
+
+    if (r.pricing) {
+      out.append(el("h2", "Ціна (рахує програма)", ""));
+      const p = r.pricing; const pt = document.createElement("table");
+      row(pt, "Товар", p.name + " (" + p.sku + ")"); row(pt, "Ціна за 1 шт", p.unit_price_uah + " грн");
+      row(pt, "Кількість", String(p.quantity)); row(pt, "Знижка за кількість", p.discount_percent + "%");
+      row(pt, "Разом", p.total_uah + " грн"); row(pt, "Наявність", STOCK[p.stock_status] || p.stock_status);
+      out.append(pt);
+    }
+    if (r.candidates.length) {
+      out.append(el("h2", "Знайдено в каталозі"));
+      const ul = el("ul", undefined, "plain");
+      r.candidates.forEach((c) => ul.append(el("li", c.name + " (" + c.sku + "), " + c.price_uah + " грн, розміри в наявності: " + (c.sizes_in_stock.length ? c.sizes_in_stock.join(", ") : "немає"))));
+      out.append(ul);
+    }
+    out.append(el("div", "Перевірки пройдено: " + s.checks.join(", "), "hint"));
+
+    out.append(el("h2", "Чернетка відповіді клієнту"));
+    const area = document.createElement("textarea"); area.id = "reply"; area.value = r.reply.edited_text || r.reply.model_text; area.setAttribute("aria-label", "Чернетка відповіді");
+    area.readOnly = lead.status === "confirmed"; out.append(area);
+    if (r.reply.variants.length > 1) {
+      const vr = el("div", undefined, "row"); vr.append(el("span", "Варіанти:", "hint"));
+      r.reply.variants.forEach((v, i) => { const vb = el("button", String(i + 1), "secondary"); vb.type = "button"; vb.setAttribute("aria-label", "Варіант " + (i + 1)); vb.onclick = () => { area.value = v; }; vr.append(vb); });
+      if (r.reply.edited_text) { const eb = el("button", "моя правка", "secondary"); eb.type = "button"; eb.onclick = () => { area.value = r.reply.edited_text; }; vr.append(eb); }
+      out.append(vr);
+    }
+    const err = el("div", "", "field-error"); err.setAttribute("role", "alert"); out.append(err);
+    const bar = el("div", undefined, "row");
+    if (lead.status === "awaiting_confirmation") {
+      const save = el("button", "Зберегти правку", "secondary"); save.type = "button";
+      const again = el("button", "Інший варіант", "secondary"); again.type = "button";
+      const ok = el("button", "Підтвердити до надсилання"); ok.type = "button";
+      save.onclick = async () => { err.textContent = ""; try { const l = await api("/api/leads/" + lead.id, { method: "PATCH", headers: headers(), body: JSON.stringify({ edited_text: area.value }) }); renderResult(l); announce("Правку збережено"); } catch (x) { if (x.error && x.error.fields) err.textContent = x.error.fields.map((f) => f.message).join("; "); else showError(x); } };
+      again.onclick = async () => { const edited = r.reply.edited_text && r.reply.edited_text !== r.reply.model_text; if (edited && !confirm("Ваші правки збережено окремо. Показати новий варіант замість них?")) return; again.disabled = true; try { const l = await api("/api/leads/" + lead.id + "/regenerate", { method: "POST", headers: headers() }); renderResult(l); $("reply").value = l.result.reply.model_text; announce("Створено інший варіант"); } catch (x) { again.disabled = false; showError(x); } };
+      ok.onclick = async () => { ok.disabled = true; try { const l = await api("/api/leads/" + lead.id + "/confirm", { method: "POST", headers: headers() }); renderResult(l); loadHistory(); announce("Підтверджено. Надішліть текст клієнту самостійно."); } catch (x) { ok.disabled = false; showError(x); } };
+      bar.append(save, again, ok);
+      out.append(bar);
+      out.append(el("div", "Підтвердження лише фіксує текст. Надсилає його клієнту людина.", "hint"));
+    } else if (lead.status === "confirmed") {
+      const copy = el("button", "Скопіювати текст", "secondary"); copy.type = "button"; copy.onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.reply.final_text || ""); out.append(copy);
+    }
+  }
+
+  async function poll() {
+    if (!state.id) return;
+    try {
+      const lead = await api("/api/leads/" + state.id, { headers: headers() });
+      if (lead.status === "queued" || lead.status === "running") { showStage(lead); state.poll = setTimeout(poll, 600); return; }
+      setBusy(false); loadHistory();
+      if (lead.status === "failed" || lead.status === "cancelled") { showError({ error: lead.error }, lead.error && lead.error.retryable ? submit : null); renderResult(lead); }
+      else { clearErrors(); renderResult(lead); announce("Результат готовий"); }
+    } catch (x) { setBusy(false); showError(x, poll); }
+  }
+
+  async function submit() {
+    clearErrors();
+    const text = $("text").value.trim();
+    if (!text) { $("text-error").textContent = "Введіть текст повідомлення."; $("text").setAttribute("aria-invalid", "true"); $("text").focus(); return; }
+    if (text.length > state.cfg.text_max) { $("text-error").textContent = "Текст задовгий: не більше " + state.cfg.text_max + " символів."; $("text").setAttribute("aria-invalid", "true"); return; }
+    if (state.cfg.auth_required) { state.token = $("token").value.trim() || state.token; sessionStorage.setItem("dd-token", state.token); }
+    if (!state.key) state.key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+    setBusy(true); $("out").textContent = "Обробка триває…"; $("status").textContent = "Надсилаю…";
+    try {
+      const res = await api("/api/leads", { method: "POST", headers: headers({ "Idempotency-Key": state.key }), body: JSON.stringify({ text, channel: $("channel").value }) });
+      state.id = res.id; state.key = null; location.hash = "lead=" + res.id; poll();
+    } catch (x) { setBusy(false); $("out").textContent = "Тут зʼявиться картка заявки."; showError(x, x.network || (x.error && x.error.retryable) ? submit : null); }
+  }
+
+  async function cancel() {
+    if (!state.id) return; $("cancel").disabled = true;
+    try { await api("/api/leads/" + state.id + "/cancel", { method: "POST", headers: headers() }); } catch (x) { showError(x); }
+    $("cancel").disabled = false; clearTimeout(state.poll); setBusy(false); announce("Скасовано"); $("out").textContent = "Обробку скасовано.";
+  }
+
+  async function loadHistory() {
+    try {
+      const list = await api("/api/leads", { headers: headers() });
+      const box = $("hist-list"); box.replaceChildren();
+      list.slice(0, 6).forEach((l) => { const b = el("button", (l.status === "confirmed" ? "[підтверджено] " : l.status === "failed" ? "[помилка] " : "") + l.text.slice(0, 70)); b.type = "button"; b.onclick = () => { state.id = l.id; location.hash = "lead=" + l.id; $("text").value = l.text; clearErrors(); if (l.status === "queued" || l.status === "running") { setBusy(true); poll(); } else { renderResult(l); if (l.error) showError({ error: l.error }); } }; box.append(b); });
+      $("history").classList.toggle("hidden", list.length === 0);
+    } catch (x) { $("history").classList.add("hidden"); }
+  }
+
+  async function restoreFromHash() {
+    const m = location.hash.match(/^#lead=([0-9a-f]+)$/); if (!m) return;
+    try { const l = await api("/api/leads/" + m[1], { headers: headers() }); state.id = l.id; $("text").value = l.text; if (l.status === "queued" || l.status === "running") { setBusy(true); poll(); } else { renderResult(l); if (l.error) showError({ error: l.error }); } } catch (x) { }
+  }
+
+  async function init() {
+    try { state.cfg = await api("/api/ui-config"); } catch (x) { showError(x, init); return; }
+    const sel = $("channel"); state.cfg.channels.forEach((c) => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.append(o); });
+    $("text").maxLength = state.cfg.text_max + 200;
+    $("counter").textContent = "0 / " + state.cfg.text_max;
+    $("text").addEventListener("input", () => { const n = $("text").value.length; $("counter").textContent = n + " / " + state.cfg.text_max; if (n > state.cfg.text_max) $("text-error").textContent = "Текст задовгий."; else if ($("text-error").textContent === "Текст задовгий.") $("text-error").textContent = ""; });
+    if (state.cfg.auth_required) { $("auth-box").classList.remove("hidden"); $("token").value = state.token; }
+    $("send").onclick = submit; $("cancel").onclick = cancel;
+    if (state.cfg.mode === "mock") { const n = el("div", "Увімкнено підставний провайдер: відповіді формує тестова програма, а не модель.", "hint"); $("empty").append(n); }
+    if (!state.cfg.auth_required || state.token) { loadHistory(); restoreFromHash(); }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
